@@ -32,9 +32,9 @@
             top: 20px;
             left: 20px;
             width: 320px;
-            background: rgba(15, 23, 42, 0.85);
+            background: rgba(15, 23, 42, 0.88);
             backdrop-filter: blur(12px);
-            border: 1px solid rgba(56, 189, 248, 0.3);
+            border: 1px solid rgba(56, 189, 248, 0.35);
             border-radius: 16px;
             padding: 20px;
             box-shadow: 0 15px 35px rgba(0, 0, 0, 0.6);
@@ -139,7 +139,7 @@
 
 <div class="panel">
     <h1>Jaring-Jaring Limas 3D</h1>
-    <p class="subtitle">Interaktif & Transparan (100% Offline)</p>
+    <p class="subtitle">Interaktif & Transparan (GitHub Ready)</p>
 
     <div class="group">
         <label for="sides">Jenis Limas:</label>
@@ -189,7 +189,6 @@
 const canvas = document.getElementById('canvas');
 const ctx = canvas.getContext('2d');
 
-// Elemen UI
 const sidesEl = document.getElementById('sides');
 const foldEl = document.getElementById('fold');
 const foldValEl = document.getElementById('fold-val');
@@ -200,18 +199,23 @@ const playBtn = document.getElementById('play-btn');
 const resetBtn = document.getElementById('reset-btn');
 const infoEl = document.getElementById('info');
 
-// State Kamera & Animasi
 let rotX = -0.55;
 let rotY = 0.65;
 let zoom = 1.0;
 let isDragging = false;
-let lastX = 0, lastY = 0;
-let isPlaying = true; // Langsung beranimasi otomatis saat dibuka!
+let lastX = 0;
+let lastY = 0;
+let isPlaying = true;
 let dir = 1;
 
-const colors = [,  // Oranye,  // Hijau,  // Ungu,  // Pink,   // Cyan
-    [244, 63, 94]    // Merah
-];
+const colors = new Array(
+    "245, 158, 11",
+    "16, 185, 129",
+    "139, 92, 246",
+    "236, 72, 153",
+    "6, 182, 212",
+    "244, 63, 94"
+);
 
 function resize() {
     canvas.width = window.innerWidth;
@@ -220,14 +224,15 @@ function resize() {
 window.addEventListener('resize', resize);
 resize();
 
-// Kontrol Mouse & Sentuh untuk memutar 3D
-canvas.addEventListener('mousedown', e => {
+canvas.addEventListener('mousedown', function(e) {
     isDragging = true;
     lastX = e.clientX;
     lastY = e.clientY;
 });
-window.addEventListener('mouseup', () => isDragging = false);
-window.addEventListener('mousemove', e => {
+window.addEventListener('mouseup', function() {
+    isDragging = false;
+});
+window.addEventListener('mousemove', function(e) {
     if (!isDragging) return;
     rotY += (e.clientX - lastX) * 0.008;
     rotX += (e.clientY - lastY) * 0.008;
@@ -235,40 +240,40 @@ window.addEventListener('mousemove', e => {
     lastX = e.clientX;
     lastY = e.clientY;
 });
-canvas.addEventListener('wheel', e => {
+canvas.addEventListener('wheel', function(e) {
     zoom -= e.deltaY * 0.001;
     zoom = Math.max(0.4, Math.min(2.2, zoom));
 });
 
-// Touch support (HP/Tablet)
-canvas.addEventListener('touchstart', e => {
+canvas.addEventListener('touchstart', function(e) {
     isDragging = true;
-    lastX = e.touches[0].clientX;
-    lastY = e.touches[0].clientY;
+    lastX = e.touches.item(0).clientX;
+    lastY = e.touches.item(0).clientY;
 });
-window.addEventListener('touchend', () => isDragging = false);
-window.addEventListener('touchmove', e => {
+window.addEventListener('touchend', function() {
+    isDragging = false;
+});
+window.addEventListener('touchmove', function(e) {
     if (!isDragging) return;
-    rotY += (e.touches[0].clientX - lastX) * 0.008;
-    rotX += (e.touches[0].clientY - lastY) * 0.008;
-    lastX = e.touches[0].clientX;
-    lastY = e.touches[0].clientY;
+    rotY += (e.touches.item(0).clientX - lastX) * 0.008;
+    rotX += (e.touches.item(0).clientY - lastY) * 0.008;
+    lastX = e.touches.item(0).clientX;
+    lastY = e.touches.item(0).clientY;
 });
 
-// Kontrol Tombol
-playBtn.addEventListener('click', () => {
+playBtn.addEventListener('click', function() {
     isPlaying = !isPlaying;
     playBtn.textContent = isPlaying ? '⏸ Jeda Animasi' : '▶ Putar Otomatis';
     playBtn.classList.toggle('playing', isPlaying);
 });
 
-foldEl.addEventListener('input', () => {
+foldEl.addEventListener('input', function() {
     isPlaying = false;
     playBtn.textContent = '▶ Putar Otomatis';
     playBtn.classList.remove('playing');
 });
 
-resetBtn.addEventListener('click', () => {
+resetBtn.addEventListener('click', function() {
     rotX = -0.55;
     rotY = 0.65;
     zoom = 1.0;
@@ -276,24 +281,24 @@ resetBtn.addEventListener('click', () => {
 
 function updateInfo() {
     const n = parseInt(sidesEl.value);
-    const nama = {3: 'Segitiga', 4: 'Segiempat', 5: 'Segilima', 6: 'Segienam'}[n];
-    infoEl.innerHTML = `
-        <b>Limas ${nama} Beraturan</b><br>
-        • Sisi: <b>${n + 1}</b> (1 alas + ${n} tegak)<br>
-        • Rusuk: <b>${n * 2}</b> | Titik Sudut: <b>${n + 1}</b><br>
-        <span style="color:#f43f5e">━</span> Tinggi Limas &nbsp;
-        <span style="color:#facc15">━</span> Apotema Alas
-    `;
+    let nama = 'Segiempat';
+    if (n === 3) nama = 'Segitiga';
+    if (n === 5) nama = 'Segilima';
+    if (n === 6) nama = 'Segienam';
+
+    infoEl.innerHTML =
+        '<b>Limas ' + nama + ' Beraturan</b><br>' +
+        '• Sisi: <b>' + (n + 1) + '</b> (1 alas + ' + n + ' tegak)<br>' +
+        '• Rusuk: <b>' + (n * 2) + '</b> | Titik Sudut: <b>' + (n + 1) + '</b><br>' +
+        '<span style="color:#f43f5e">━</span> Tinggi Limas &nbsp;' +
+        '<span style="color:#facc15">━</span> Apotema Alas';
 }
 sidesEl.addEventListener('change', updateInfo);
 updateInfo();
 
-// Proyeksi 3D ke Layar 2D
 function project(p) {
-    // Rotasi sumbu Y
     let x1 = p.x * Math.cos(rotY) - p.z * Math.sin(rotY);
     let z1 = p.x * Math.sin(rotY) + p.z * Math.cos(rotY);
-    // Rotasi sumbu X
     let y2 = p.y * Math.cos(rotX) - z1 * Math.sin(rotX);
     let z2 = p.y * Math.sin(rotX) + z1 * Math.cos(rotX);
 
@@ -307,11 +312,9 @@ function project(p) {
     };
 }
 
-// Loop Render Utama
 function draw() {
     requestAnimationFrame(draw);
 
-    // Update animasi otomatis
     if (isPlaying) {
         let v = parseFloat(foldEl.value) + 0.007 * dir;
         if (v >= 1) { v = 1; dir = -1; }
@@ -328,9 +331,15 @@ function draw() {
 
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-    // Gambar Grid Lantai Tipis
+    // Grid Lantai
     ctx.strokeStyle = 'rgba(148, 163, 184, 0.12)';
     ctx.lineWidth = 1;
     for (let i = -4; i <= 4; i++) {
         let p1 = project({x: i, y: 0, z: -4});
         let p2 = project({x: i, y: 0, z: 4});
+        ctx.beginPath();
+        ctx.moveTo(p1.x, p1.y);
+        ctx.lineTo(p2.x, p2.y);
+        ctx.stroke();
+
+        let p3 = project({x: -4, y: 0, z: i});
